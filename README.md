@@ -47,7 +47,7 @@ Contents of `bulk_analysis/` by analysis step (file names may differ):
 2. **Differential gene expression.** DESeq2 per cell line (`~condition`), all three contrasts (CTR vs TIS, TIS vs REPOP, CTR vs REPOP), apeglm-shrunken log2FC. DGE: BH-adjusted p < 0.05 and |log2FC| > 1. GSEA (KEGG) with clusterProfiler.
 3. **Differential splicing.**
    - **rMATS** (event level: SE, RI, A5SS, A3SS, MXE; junction-count output `JC`). Events need a mean inclusion+skipping junction count ≥ 30 and are significant at FDR < 0.05 and |ΔPSI| > 0.1.
-   - **LeafCutter** (intron level): `bam2junc.sh` (regtools), `leafcutter_cluster.py -m 50 -r 0.001 -l 500000`, `leafcutter_ds.R`. Introns are significant at FDR < 0.05 and |ΔPSI| > 0.1. The FDR is a cluster-level value from a single model with the three conditions, so it is shared by the three comparisons; only the ΔPSI differs between them.
+   - **LeafCutter** (intron level): `bam2junc.sh` (regtools), `leafcutter_cluster.py -m 50 -r 0.001 -l 500000`, `leafcutter-ds` (v1.0.0). Introns are significant at FDR < 0.05 and |ΔPSI| > 0.1. The FDR is a cluster-level value from a single model with the three conditions, so it is shared by the three comparisons; only the ΔPSI differs between them.
 4. **Integration.** The tools are matched by genomic coordinates. A gene is *differentially alternatively spliced (DAS)* if it is significant in rMATS and in LeafCutter for the same comparison (not necessarily through the same event). Directional concordance is evaluated on rMATS-significant SE events against unfiltered LeafCutter values.
 5. **Trajectories.** Each CTR–TIS-significant event is classified by r = ΔPSI(REPOP−CTR) / ΔPSI(TIS−CTR): *reversed* (r < −0.33), *transient* (−0.33 ≤ r < 0.33), *partial* (0.33 ≤ r < 0.67), *persistent* (0.67 ≤ r ≤ 1.33), *progressive* (r > 1.33). Events not significant in CTR–TIS but significant in CTR–REPOP are *REPOP-specific*.
 6. **Functional context.** Over-representation analysis (MSigDB C2:CP canonical pathways, GO:BP, Hallmark) of genes with shared splicing changes, DAS vs DGE comparison, and representative loci (RPS24, ZNF207, SRSF1, PSMB3, THUMPD2).
@@ -109,7 +109,7 @@ The ORA inputs are produced by `integration.Rmd`: the consensus genes shared by 
 | clusterProfiler | 4.6.2 |
 | rMATS | 4.1.2 (`-t paired --readLength 150 --variable-read-length --cstat 0.0001`, annotated splice sites only) |
 | regtools | 1.0.0 |
-| LeafCutter | `leafcutter_cluster.py -m 50 -r 0.001 -l 500000`; `leafcutter_ds.R` (≥ 3 samples per group, ≥ 1 per intron) |
+| LeafCutter | `leafcutter_cluster.py -m 50 -r 0.001 -l 500000`; `leafcutter-ds` v1.0.0 (≥ 3 samples per group, ≥ 3 per intron) |
 | Python | 3.11 (numpy, pandas, matplotlib, pysam) for the sashimi plots |
 
 Other R packages: ComplexHeatmap, circlize, eulerr, ggplot2, patchwork, msigdbr, org.Hs.eg.db, data.table.

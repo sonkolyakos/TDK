@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # 03a_leafcutter.sh: junctions -> clustering -> differential splicing (per cell line)
-# Requires: regtools, samtools, python3, R (4.2) with the leafcutter package
+# Requires: regtools, samtools, python3, leafcutter-ds v1.0.0 (Python, supports more than two groups):
+#   pip install git+https://github.com/leafcutter2/leafcutter-ds@LeafCutter2-ds_v1.0.0
 set -euo pipefail
 
 LEAFCUTTER_DIR=${LEAFCUTTER_DIR:-tools/leafcutter}     # git clone davidaknowles/leafcutter
@@ -32,10 +33,11 @@ run_cell () {
   python "$LEAFCUTTER_DIR/clustering/leafcutter_cluster.py" \
     -j junc_files.txt -m 50 -r 0.001 -l 500000 -o "$cell"
 
-  # differential splicing: >=3 samples per group, >=1 sample per intron (Methods 4.5)
-  Rscript "$LEAFCUTTER_DIR/scripts/leafcutter_ds.R" \
-    --num_threads "$THREADS" \
-    --min_samples_per_intron 1 --min_samples_per_group 3 \
+  # differential splicing, one model with three groups (CTR = baseline):
+  # >=3 samples per group, >=3 samples per intron (Methods 4.5)
+  leafcutter-ds \
+    --num_threads "$THREADS" --baseline_group CTR \
+    --min_samples_per_intron 3 --min_samples_per_group 3 \
     -o "${cell}_ds_results" \
     "${cell}_perind_numers.counts.gz" groups.txt
   cd - > /dev/null
